@@ -1,0 +1,346 @@
+{% extends 'base.html' %} {% block extra_css %}
+<style>
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s ease;
+  }
+
+  .reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .favorite-btn-modern {
+    background: transparent;
+    border: none;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: #dc3545;
+    transition: all 0.3s ease;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .favorite-btn-modern::before {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(220, 53, 69, 0.1);
+    transform: scale(0);
+    transition: transform 0.3s ease;
+  }
+
+  .favorite-btn-modern:hover::before {
+    transform: scale(1);
+  }
+
+  .favorite-btn-modern:hover {
+    transform: scale(1.1);
+    color: #dc3545;
+  }
+
+  .favorite-btn-modern:active {
+    transform: scale(0.95);
+  }
+
+  .favorite-btn-modern .bi-heart-fill {
+    color: #dc3545;
+  }
+
+  .favorite-btn-modern .bi-heart {
+    color: #6c757d;
+  }
+
+  .favorite-btn-modern:hover .bi-heart {
+    color: #dc3545;
+  }
+
+  .favorite-text {
+    text-align: center;
+    font-size: 0.75rem;
+    transition: all 0.2s ease;
+  }
+
+  .pet-details-grid p {
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .pet-details-grid i {
+    width: 20px;
+    text-align: center;
+  }
+
+  .badge {
+    font-size: 0.875rem;
+  }
+
+  .card {
+    border: 1px solid #e0e0e0;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="row g-4">
+  <div class="col-md-6 reveal">
+    {% if pet.photo %}
+    <img
+      src="{{ pet.photo.url }}"
+      class="img-fluid rounded shadow-sm"
+      alt="{{ pet.name }}"
+    />
+    {% endif %}
+
+    <!-- Additional Images -->
+    {% if pet.images.all %}
+    <div class="mt-3">
+      <h6>More Photos</h6>
+      <div class="row g-2">
+        {% for image in pet.images.all %}
+        <div class="col-4">
+          <img
+            src="{{ image.image.url }}"
+            class="img-fluid rounded"
+            alt="{{ image.caption }}"
+            data-bs-toggle="modal"
+            data-bs-target="#imageModal{{ forloop.counter }}"
+            style="cursor: pointer"
+          />
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-md-6 reveal">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <div>
+        <h1 class="h3 d-flex align-items-center gap-2 mb-0">
+          {{ pet.name }}
+          <span class="badge text-bg-dark">{{ pet.age }} yrs</span>
+        </h1>
+      </div>
+
+      <!-- Favorite Button -->
+      {% if user.is_authenticated %}
+      <div class="text-center" style="min-width: 100px;">
+        <form
+          method="post"
+          action="{% url 'toggle_favorite' pet.id %}"
+          class="favorite-form d-inline"
+        >
+          {% csrf_token %}
+          <button
+            type="submit"
+            class="favorite-btn-modern mx-auto"
+            data-pet-id="{{ pet.id }}"
+            title="{% if is_favorite %}Remove from favorites{% else %}Add to favorites{% endif %}"
+          >
+            {% if is_favorite %}
+            <i class="bi bi-heart-fill"></i>
+            {% else %}
+            <i class="bi bi-heart"></i>
+            {% endif %}
+          </button>
+        </form>
+        <div class="favorite-text mt-1" style="min-width: 100px; white-space: nowrap;">
+          {% if is_favorite %}
+          <small class="text-danger fw-medium">Favorited</small>
+          {% else %}
+          <small class="text-muted">Favorite</small>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Pet Details -->
+    <div class="row g-3 mb-4 pet-details-grid">
+      <div class="col-sm-6">
+        <p>
+          <i class="bi bi-award-fill text-warning"></i>
+          <strong>Breed:</strong> {{ pet.breed }}
+        </p>
+      </div>
+      {% if pet.size %}
+      <div class="col-sm-6">
+        <p>
+          <i class="bi bi-rulers text-info"></i>
+          <strong>Size:</strong> {{ pet.get_size_display }}
+        </p>
+      </div>
+      {% endif %} {% if pet.energy_level %}
+      <div class="col-sm-6">
+        <p>
+          <i class="bi bi-lightning-fill text-danger"></i>
+          <strong>Energy:</strong> {{ pet.get_energy_level_display }}
+        </p>
+      </div>
+      {% endif %} {% if pet.location %}
+      <div class="col-sm-6">
+        <p>
+          <i class="bi bi-house-heart-fill text-success"></i>
+          <strong>Location:</strong> {{ pet.location }}
+        </p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Compatibility -->
+    <div class="mb-4">
+      <h6><i class="bi bi-people-fill text-primary"></i> Good With:</h6>
+      <div class="d-flex gap-2">
+        <span
+          class="badge {% if pet.good_with_kids %}bg-success{% else %}bg-secondary{% endif %}"
+        >
+          <i class="bi bi-person-hearts"></i> 👶 Kids
+        </span>
+        <span
+          class="badge {% if pet.good_with_cats %}bg-info{% else %}bg-secondary{% endif %}"
+        >
+          <i class="bi bi-heart-fill"></i> 🐱 Cats
+        </span>
+        <span
+          class="badge {% if pet.good_with_dogs %}bg-warning{% else %}bg-secondary{% endif %}"
+        >
+          <i class="bi bi-heart-fill"></i> 🐶 Dogs
+        </span>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <h6>
+        <i class="bi bi-chat-heart-fill text-info"></i> About {{ pet.name }}
+      </h6>
+      <p>{{ pet.description }}</p>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">
+          <i class="bi bi-envelope"></i> Contact Information
+        </h5>
+        <p class="mb-1"><strong>Name:</strong> {{ pet.contact_name }}</p>
+        <p class="mb-1">
+          <strong>Email:</strong>
+          <a href="mailto:{{ pet.contact_email }}">{{ pet.contact_email }}</a>
+        </p>
+        {% if pet.contact_phone %}
+        <p class="mb-0">
+          <strong>Phone:</strong>
+          <a href="tel:{{ pet.contact_phone }}">{{ pet.contact_phone }}</a>
+        </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-3">
+      <a href="/" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Browse
+      </a>
+      <a
+        href="mailto:{{ pet.contact_email }}?subject=Interested in {{ pet.name }}"
+        class="btn btn-primary"
+      >
+        <i class="bi bi-envelope-heart"></i> Contact Owner
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Image Modals -->
+{% for image in pet.images.all %}
+<div class="modal fade" id="imageModal{{ forloop.counter }}" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ image.caption|default:pet.name }}</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <img
+          src="{{ image.image.url }}"
+          class="img-fluid"
+          alt="{{ image.caption }}"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<script>
+  // AJAX favorites functionality
+  document.addEventListener("DOMContentLoaded", function () {
+    const favoriteForm = document.querySelector(".favorite-form");
+
+    if (favoriteForm) {
+      favoriteForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const button = favoriteForm.querySelector(".favorite-btn-modern");
+        const icon = button.querySelector("i");
+        const textElement = document.querySelector(".favorite-text small");
+
+        fetch(favoriteForm.action, {
+          method: "POST",
+          headers: {
+            "X-CSRFToken": favoriteForm.querySelector(
+              "[name=csrfmiddlewaretoken]"
+            ).value,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({}),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.is_favorite) {
+              icon.className = "bi bi-heart-fill";
+              button.title = "Remove from favorites";
+              textElement.textContent = "Favorited";
+              textElement.className = "text-danger fw-medium";
+            } else {
+              icon.className = "bi bi-heart";
+              button.title = "Add to favorites";
+              textElement.textContent = "Favorite";
+              textElement.className = "text-muted";
+            }
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            // Fallback to form submission
+            favoriteForm.submit();
+          });
+      });
+    }
+
+    // Reveal animation
+    const revealElements = document.querySelectorAll(".reveal");
+    revealElements.forEach((element, index) => {
+      setTimeout(() => {
+        element.classList.add("active");
+      }, index * 200);
+    });
+  });
+</script>
+
+{% endblock %}
