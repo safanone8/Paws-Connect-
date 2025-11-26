@@ -1,0 +1,79 @@
+{% extends 'base.html' %} {% block content %}
+<div class="row justify-content-center">
+  <div class="col-sm-10 col-md-7 col-lg-5 reveal">
+    <div class="text-center mb-3">
+      <i
+        class="bi bi-shield-lock"
+        style="font-size: 2rem; color: var(--brand-2)"
+      ></i>
+      <h1 class="h4 mt-2">Welcome back</h1>
+      <p class="text-muted m-0">Sign in to continue</p>
+    </div>
+    <form method="post" class="card p-3 shadow-sm" novalidate>
+      {% csrf_token %} {{ form.non_field_errors }}
+
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-person"></i></span>
+          {{ form.username }}
+        </div>
+      </div>
+
+      <div class="mb-2">
+        <label class="form-label">Password</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-lock"></i></span>
+          {{ form.password }}
+          <button
+            class="btn btn-outline-secondary"
+            type="button"
+            id="togglePass"
+          >
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-check mb-3">
+        <input
+          class="form-check-input"
+          type="checkbox"
+          id="rememberMe"
+          name="remember"
+          checked
+        />
+        <label class="form-check-label" for="rememberMe"
+          >Keep me signed in</label
+        >
+      </div>
+
+      <div class="d-grid gap-2">
+        <button type="submit" class="btn btn-primary">Login</button>
+        <div class="text-center">
+          <a class="btn btn-link" href="{% url 'signup_user' %}"
+            >Create user account</a
+          >
+          <a class="btn btn-link" href="{% url 'signup_shelter' %}"
+            >Create shelter account</a
+          >
+        </div>
+      </div>
+    </form>
+  </div>
+  <script>
+    // Toggle password visibility
+    const pass = document.getElementById("id_password");
+    const toggle = document.getElementById("togglePass");
+    if (pass && toggle) {
+      toggle.addEventListener("click", () => {
+        const isText = pass.getAttribute("type") === "text";
+        pass.setAttribute("type", isText ? "password" : "text");
+        toggle.querySelector("i").className = isText
+          ? "bi bi-eye"
+          : "bi bi-eye-slash";
+      });
+    }
+  </script>
+</div>
+{% endblock %}
