@@ -1,0 +1,45 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "django-startproject",
+			"type": "shell",
+			"command": ".\\.venv\\Scripts\\python.exe",
+			"args": [
+				"-m",
+				"django",
+				"startproject",
+				"petadoption",
+				"."
+			],
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "django-startapp-pets",
+			"type": "shell",
+			"command": ".\\.venv\\Scripts\\python.exe",
+			"args": [
+				"-m",
+				"django",
+				"startapp",
+				"pets"
+			],
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "django-startapp-accounts",
+			"type": "shell",
+			"command": ".\\.venv\\Scripts\\python.exe",
+			"args": [
+				"-m",
+				"django",
+				"startapp",
+				"accounts"
+			],
+			"isBackground": false,
+			"group": "build"
+		}
+	]
+}
