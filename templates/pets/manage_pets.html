@@ -1,0 +1,194 @@
+{% extends "base.html" %} {% load static %} {% block title %}Manage My Pets -
+PawsConnect{% endblock %} {% block content %}
+
+<div class="container my-5">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="display-5 fw-bold mb-2">
+            <i class="bi bi-clipboard-check text-primary"></i> Manage My Pets
+          </h1>
+          <p class="text-muted">View, edit, and manage your pet listings</p>
+        </div>
+        <a href="{% url 'upload_pet' %}" class="btn btn-primary btn-lg">
+          <i class="bi bi-plus-circle"></i> Add New Pet
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {% if page_obj %}
+  <div class="row g-4">
+    {% for pet in page_obj %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 shadow-sm hover-lift">
+        <img
+          src="{{ pet.photo.url }}"
+          class="card-img-top"
+          alt="{{ pet.name }}"
+          style="height: 250px; object-fit: cover"
+        />
+        <div class="card-body">
+          <h5 class="card-title">{{ pet.name }}</h5>
+          <p class="card-text text-muted mb-2">
+            <i class="bi bi-info-circle"></i> {{ pet.breed }} • {{ pet.age }}
+            years old
+          </p>
+          <p class="card-text text-muted mb-2">
+            <i class="bi bi-geo-alt"></i>
+            {{ pet.location|default:"Location not specified" }}
+          </p>
+          <p class="card-text">
+            <small class="text-muted">
+              <i class="bi bi-calendar"></i> Listed on
+              {{ pet.created_at|date:"M d, Y" }}
+            </small>
+          </p>
+
+          <div class="d-flex justify-content-between mt-3">
+            <a
+              href="{% url 'pet_detail' pet.id %}"
+              class="btn btn-outline-secondary btn-sm"
+            >
+              <i class="bi bi-eye"></i> View
+            </a>
+            <a
+              href="{% url 'edit_pet' pet.id %}"
+              class="btn btn-outline-primary btn-sm"
+            >
+              <i class="bi bi-pencil"></i> Edit
+            </a>
+            <button
+              class="btn btn-outline-danger btn-sm"
+              data-bs-toggle="modal"
+              data-bs-target="#deleteModal{{ pet.id }}"
+            >
+              <i class="bi bi-trash"></i> Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div
+      class="modal fade"
+      id="deleteModal{{ pet.id }}"
+      tabindex="-1"
+      aria-labelledby="deleteModalLabel{{ pet.id }}"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="deleteModalLabel{{ pet.id }}">
+              Confirm Deletion
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            Are you sure you want to delete <strong>{{ pet.name }}</strong>?
+            This action cannot be undone.
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Cancel
+            </button>
+            <form
+              method="post"
+              action="{% url 'delete_pet' pet.id %}"
+              style="display: inline"
+            >
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Delete
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <nav aria-label="Pet pagination" class="mt-5">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?page=1">First</a>
+      </li>
+      <li class="page-item">
+        <a class="page-link" href="?page={{ page_obj.previous_page_number }}"
+          >Previous</a
+        >
+      </li>
+      {% endif %}
+      
+      {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <li class="page-item active">
+          <span class="page-link">{{ num }}</span>
+        </li>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+        </li>
+        {% endif %}
+      {% endfor %}
+      
+      {% if page_obj.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ page_obj.next_page_number }}"
+          >Next</a
+        >
+      </li>
+      <li class="page-item">
+        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}"
+          >Last</a
+        >
+      </li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+  
+  {% else %}
+  <div class="text-center py-5">
+    <div class="mb-4">
+      <i class="bi bi-inbox" style="font-size: 5rem; color: #ccc"></i>
+    </div>
+    <h3 class="text-muted">No Pets Listed Yet</h3>
+    <p class="text-muted mb-4">
+      You haven't uploaded any pet listings yet. Start by adding your first pet!
+    </p>
+    <a href="{% url 'upload_pet' %}" class="btn btn-primary btn-lg">
+      <i class="bi bi-plus-circle"></i> Upload Your First Pet
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  .hover-lift {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+  }
+</style>
+
+{% endblock %}

@@ -1,0 +1,214 @@
+{% extends "base.html" %} {% load static %} {% block title %}Edit {{ pet.name }} -
+PawsConnect{% endblock %} {% block content %}
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white py-3">
+          <h2 class="mb-0">
+            <i class="bi bi-pencil-square"></i> Edit Pet: {{ pet.name }}
+          </h2>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Display form errors if any -->
+            {% if form.errors %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+              <strong>Please correct the errors below:</strong>
+              <ul class="mb-0 mt-2">
+                {% for field in form %}
+                  {% for error in field.errors %}
+                  <li>{{ field.label }}: {{ error }}</li>
+                  {% endfor %}
+                {% endfor %}
+                
+                {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Close"
+              ></button>
+            </div>
+            {% endif %}
+
+            <div class="row g-3">
+              <!-- Pet Name -->
+              <div class="col-md-6">
+                <label for="{{ form.name.id_for_label }}" class="form-label fw-bold">
+                  <i class="bi bi-tag"></i> Pet Name <span class="text-danger">*</span>
+                </label>
+                {{ form.name }}
+              </div>
+
+              <!-- Age -->
+              <div class="col-md-6">
+                <label for="{{ form.age.id_for_label }}" class="form-label fw-bold">
+                  <i class="bi bi-calendar"></i> Age (years) <span class="text-danger">*</span>
+                </label>
+                {{ form.age }}
+              </div>
+
+              <!-- Breed -->
+              <div class="col-md-6">
+                <label for="{{ form.breed.id_for_label }}" class="form-label fw-bold">
+                  <i class="bi bi-award"></i> Breed <span class="text-danger">*</span>
+                </label>
+                {{ form.breed }}
+              </div>
+
+              <!-- Size -->
+              <div class="col-md-6">
+                <label for="{{ form.size.id_for_label }}" class="form-label fw-bold">
+                  <i class="bi bi-rulers"></i> Size <span class="text-danger">*</span>
+                </label>
+                {{ form.size }}
+              </div>
+
+              <!-- Energy Level -->
+              <div class="col-md-6">
+                <label for="{{ form.energy_level.id_for_label }}" class="form-label fw-bold">
+                  <i class="bi bi-lightning"></i> Energy Level <span class="text-danger">*</span>
+                </label>
+                {{ form.energy_level }}
+              </div>
+
+              <!-- Location -->
+              <div class="col-md-6">
+                <label for="{{ form.location.id_for_label }}" class="form-label fw-bold">
+                  <i class="bi bi-geo-alt"></i> Location
+                </label>
+                {{ form.location }}
+              </div>
+
+              <!-- Description -->
+              <div class="col-12">
+                <label for="{{ form.description.id_for_label }}" class="form-label fw-bold">
+                  <i class="bi bi-file-text"></i> Description <span class="text-danger">*</span>
+                </label>
+                {{ form.description }}
+              </div>
+
+              <!-- Good With Section -->
+              <div class="col-12">
+                <label class="form-label fw-bold">
+                  <i class="bi bi-check-circle"></i> Good With:
+                </label>
+                <div class="row">
+                  <div class="col-md-4">
+                    <div class="form-check">
+                      {{ form.good_with_kids }}
+                      <label class="form-check-label" for="{{ form.good_with_kids.id_for_label }}">
+                        <i class="bi bi-people"></i> Kids
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="form-check">
+                      {{ form.good_with_cats }}
+                      <label class="form-check-label" for="{{ form.good_with_cats.id_for_label }}">
+                        <i class="bi bi-heart"></i> Cats
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="form-check">
+                      {{ form.good_with_dogs }}
+                      <label class="form-check-label" for="{{ form.good_with_dogs.id_for_label }}">
+                        <i class="bi bi-heart"></i> Dogs
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Photo -->
+              <div class="col-12">
+                <label for="{{ form.photo.id_for_label }}" class="form-label fw-bold">
+                  <i class="bi bi-image"></i> Photo
+                </label>
+                {% if pet.photo %}
+                <div class="mb-3">
+                  <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" class="img-thumbnail" style="max-height: 200px;">
+                  <p class="text-muted small mt-1">Current photo. Upload a new one to replace it.</p>
+                </div>
+                {% endif %}
+                {{ form.photo }}
+              </div>
+
+              <!-- Contact Information -->
+              <div class="col-12">
+                <h5 class="mt-3 mb-3 text-primary">
+                  <i class="bi bi-telephone"></i> Contact Information
+                </h5>
+              </div>
+
+              <div class="col-md-4">
+                <label for="{{ form.contact_name.id_for_label }}" class="form-label fw-bold">
+                  <i class="bi bi-person"></i> Name <span class="text-danger">*</span>
+                </label>
+                {{ form.contact_name }}
+              </div>
+
+              <div class="col-md-4">
+                <label for="{{ form.contact_email.id_for_label }}" class="form-label fw-bold">
+                  <i class="bi bi-envelope"></i> Email <span class="text-danger">*</span>
+                </label>
+                {{ form.contact_email }}
+              </div>
+
+              <div class="col-md-4">
+                <label for="{{ form.contact_phone.id_for_label }}" class="form-label fw-bold">
+                  <i class="bi bi-phone"></i> Phone
+                </label>
+                {{ form.contact_phone }}
+              </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-check-circle"></i> Save Changes
+              </button>
+              <a href="{% url 'manage_pets' %}" class="btn btn-outline-secondary btn-lg">
+                <i class="bi bi-x-circle"></i> Cancel
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-control,
+  .form-select {
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 0.75rem;
+    transition: all 0.3s ease;
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+  }
+
+  textarea.form-control {
+    min-height: 120px;
+  }
+
+  .form-check-input:checked {
+    background-color: #667eea;
+    border-color: #667eea;
+  }
+</style>
+
+{% endblock %}

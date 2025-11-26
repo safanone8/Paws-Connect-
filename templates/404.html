@@ -1,0 +1,62 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container text-center py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="reveal">
+        <div class="mb-4">
+          <i class="bi bi-emoji-frown display-1 text-muted"></i>
+        </div>
+        <h1 class="display-4 fw-bold text-primary mb-3">404</h1>
+        <h2 class="h4 mb-4">Oops! This pet has wandered off...</h2>
+        <p class="lead text-muted mb-4">
+          The page you're looking for doesn't exist. It might have been moved,
+          deleted, or you entered the wrong URL.
+        </p>
+
+        <div
+          class="d-flex flex-column flex-md-row gap-3 justify-content-center mb-5"
+        >
+          <a href="/" class="btn btn-primary btn-lg">
+            <i class="bi bi-house-heart"></i> Go Home
+          </a>
+          <a
+            href="javascript:history.back()"
+            class="btn btn-outline-secondary btn-lg"
+          >
+            <i class="bi bi-arrow-left"></i> Go Back
+          </a>
+        </div>
+
+        <div class="row g-3 text-start">
+          <div class="col-md-6">
+            <div class="card border-0 bg-light-subtle">
+              <div class="card-body">
+                <h6 class="card-title">
+                  <i class="bi bi-search-heart text-primary me-2"></i>
+                  Search for Pets
+                </h6>
+                <p class="card-text small text-muted">
+                  Browse our available pets waiting for adoption
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 bg-light-subtle">
+              <div class="card-body">
+                <h6 class="card-title">
+                  <i class="bi bi-chat-heart text-info me-2"></i>
+                  Need Help?
+                </h6>
+                <p class="card-text small text-muted">
+                  Contact our support team for assistance
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

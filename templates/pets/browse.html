@@ -1,0 +1,437 @@
+{% extends 'base.html' %} 
+
+{% block title %}Browse Pets - PawsConnect{% endblock %}
+{% block description %}Browse hundreds of adoptable pets from verified shelters and rescues. Find dogs, cats, and other loving animals waiting for their forever homes.{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="py-5 bg-light-subtle">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-8">
+        <div class="reveal">
+          <h1 class="display-5 fw-bold text-primary mb-3">
+            <i class="bi bi-search-heart text-danger me-3"></i>
+            Browse Available Pets
+          </h1>
+          <p class="lead text-muted mb-4">
+            Find your perfect companion from our collection of loving pets waiting for their forever homes.
+            Use our advanced filters to narrow down your search and discover the pet that's right for you.
+          </p>
+          <div class="d-flex gap-2 flex-wrap">
+            <span class="badge bg-primary-subtle text-primary border px-3 py-2">🐕 {{ dog_count|default:"0" }} Dogs</span>
+            <span class="badge bg-success-subtle text-success border px-3 py-2">🐱 {{ cat_count|default:"0" }} Cats</span>
+            <span class="badge bg-info-subtle text-info border px-3 py-2">🐰 {{ other_count|default:"0" }} Others</span>
+            <span class="badge bg-warning-subtle text-warning border px-3 py-2">📍 {{ total_count|default:"0" }} Total Available</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="reveal">
+          <div class="text-center">
+            <i class="bi bi-heart-pulse text-danger" style="font-size: 6rem; opacity: 0.1;"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Main Pet Search Section -->
+<section class="py-5">
+  <div class="container">
+    <div class="mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h5 m-0" style="font-size: 1.1rem;">
+          <i class="bi bi-funnel text-primary me-2"></i>Filter & Search
+        </h2>
+        <button
+          class="btn btn-outline-secondary btn-sm d-md-none"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#searchFilters"
+          style="font-size: 0.8rem;"
+        >
+          <i class="bi bi-funnel"></i> Show Filters
+        </button>
+      </div>
+
+      <!-- Enhanced Search Form -->
+      <div class="collapse show d-md-block" id="searchFilters">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body py-2 px-3">
+            <form method="get" action="{% url 'browse_pets' %}">
+              <!-- Basic Search (Always Visible) -->
+              <div class="row g-2">
+                <!-- Text Search -->
+                <div class="col-md-6">
+                  <label for="id_query" class="form-label mb-1" style="font-size: 0.8rem; font-weight: 500;">
+                    <i class="bi bi-search text-primary" style="font-size: 0.75rem;"></i> Search pets:
+                  </label>
+                  <input type="text" name="query" class="form-control form-control-sm" id="id_query" 
+                         placeholder="Try: 'dog', 'cat', 'golden retriever'" value="{{ request.GET.query }}" style="font-size: 0.8rem; padding: 0.35rem 0.6rem;">
+                  <small class="form-text text-muted d-block mt-1" style="font-size: 0.7rem;">
+                    <i class="bi bi-lightbulb text-warning"></i> 
+                    Search by animal type or breeds
+                  </small>
+                </div>
+
+                <!-- Location -->
+                <div class="col-md-6">
+                  <label for="id_location" class="form-label mb-1" style="font-size: 0.8rem; font-weight: 500;">
+                    <i class="bi bi-geo-alt text-success" style="font-size: 0.75rem;"></i> Location:
+                  </label>
+                  <input type="text" name="location" class="form-control form-control-sm" id="id_location" 
+                         placeholder="City, State" value="{{ request.GET.location }}" style="font-size: 0.8rem; padding: 0.35rem 0.6rem;">
+                </div>
+              </div>
+
+              <!-- Advanced Search Toggle Button -->
+              <div class="row g-2 mt-1">
+                <div class="col-12">
+                  <button 
+                    type="button" 
+                    class="btn btn-outline-primary btn-sm px-2 py-1" 
+                    data-bs-toggle="collapse" 
+                    data-bs-target="#advancedFilters"
+                    id="advancedToggle"
+                    style="font-size: 0.75rem;"
+                  >
+                    <i class="bi bi-sliders" style="font-size: 0.7rem;"></i> Advanced Search
+                  </button>
+                </div>
+              </div>
+
+              <!-- Advanced Filters (Collapsible) -->
+              <div class="collapse mt-2" id="advancedFilters">
+                <div class="border-top pt-2">
+                  <h6 class="text-muted mb-2" style="font-size: 0.8rem; font-weight: 500;">
+                    <i class="bi bi-funnel-fill" style="font-size: 0.75rem;"></i> Advanced Filters
+                  </h6>
+                  <div class="row g-2">
+                    <!-- Age Range -->
+                    <div class="col-md-3">
+                      <label for="id_age_min" class="form-label mb-1" style="font-size: 0.75rem; font-weight: 500;">
+                        <i class="bi bi-calendar text-info" style="font-size: 0.7rem;"></i> Min Age:
+                      </label>
+                      <input type="number" name="age_min" class="form-control form-control-sm" id="id_age_min" 
+                             placeholder="Min age" min="0" max="20" value="{{ request.GET.age_min }}" style="font-size: 0.75rem; padding: 0.3rem 0.5rem;">
+                    </div>
+                    <div class="col-md-3">
+                      <label for="id_age_max" class="form-label mb-1" style="font-size: 0.75rem; font-weight: 500;">
+                        <i class="bi bi-calendar text-info" style="font-size: 0.7rem;"></i> Max Age:
+                      </label>
+                      <input type="number" name="age_max" class="form-control form-control-sm" id="id_age_max" 
+                             placeholder="Max age" min="0" max="20" value="{{ request.GET.age_max }}" style="font-size: 0.75rem; padding: 0.3rem 0.5rem;">
+                    </div>
+
+                    <!-- Size and Energy -->
+                    <div class="col-md-3">
+                      <label for="id_size" class="form-label mb-1" style="font-size: 0.75rem; font-weight: 500;">
+                        <i class="bi bi-rulers text-warning" style="font-size: 0.7rem;"></i> Size:
+                      </label>
+                      <select name="size" class="form-select form-select-sm" id="id_size" style="font-size: 0.75rem; padding: 0.3rem 0.5rem;">
+                        <option value="">Any size</option>
+                        <option value="small" {% if request.GET.size == 'small' %}selected{% endif %}>Small</option>
+                        <option value="medium" {% if request.GET.size == 'medium' %}selected{% endif %}>Medium</option>
+                        <option value="large" {% if request.GET.size == 'large' %}selected{% endif %}>Large</option>
+                      </select>
+                    </div>
+                    <div class="col-md-3">
+                      <label for="id_energy_level" class="form-label mb-1" style="font-size: 0.75rem; font-weight: 500;">
+                        <i class="bi bi-lightning text-danger" style="font-size: 0.7rem;"></i> Energy:
+                      </label>
+                      <select name="energy_level" class="form-select form-select-sm" id="id_energy_level" style="font-size: 0.75rem; padding: 0.3rem 0.5rem;">
+                        <option value="">Any</option>
+                        <option value="low" {% if request.GET.energy_level == 'low' %}selected{% endif %}>Low</option>
+                        <option value="medium" {% if request.GET.energy_level == 'medium' %}selected{% endif %}>Medium</option>
+                        <option value="high" {% if request.GET.energy_level == 'high' %}selected{% endif %}>High</option>
+                      </select>
+                    </div>
+
+                    <!-- Breed -->
+                    <div class="col-md-6">
+                      <label for="id_breed" class="form-label mb-1" style="font-size: 0.75rem; font-weight: 500;">
+                        <i class="bi bi-award text-secondary" style="font-size: 0.7rem;"></i> Breed:
+                      </label>
+                      <input type="text" name="breed" class="form-control form-control-sm" id="id_breed" 
+                             placeholder="Breed" value="{{ request.GET.breed }}" style="font-size: 0.75rem; padding: 0.3rem 0.5rem;">
+                    </div>
+
+                    <!-- Compatibility Checkboxes -->
+                    <div class="col-md-6">
+                      <label class="form-label mb-1" style="font-size: 0.75rem; font-weight: 500;">
+                        <i class="bi bi-people-fill text-primary" style="font-size: 0.7rem;"></i> Good With:
+                      </label>
+                      <div class="d-flex gap-2 flex-wrap pt-1">
+                        <div class="form-check">
+                          <input type="checkbox" name="good_with_kids" class="form-check-input" id="id_good_with_kids"
+                                 {% if request.GET.good_with_kids %}checked{% endif %} style="margin-top: 0.2rem;">
+                          <label class="form-check-label" for="id_good_with_kids" style="font-size: 0.75rem;">Kids</label>
+                        </div>
+                        <div class="form-check">
+                          <input type="checkbox" name="good_with_cats" class="form-check-input" id="id_good_with_cats"
+                                 {% if request.GET.good_with_cats %}checked{% endif %} style="margin-top: 0.2rem;">
+                          <label class="form-check-label" for="id_good_with_cats" style="font-size: 0.75rem;">Cats</label>
+                        </div>
+                        <div class="form-check">
+                          <input type="checkbox" name="good_with_dogs" class="form-check-input" id="id_good_with_dogs"
+                                 {% if request.GET.good_with_dogs %}checked{% endif %} style="margin-top: 0.2rem;">
+                          <label class="form-check-label" for="id_good_with_dogs" style="font-size: 0.75rem;">Dogs</label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Search Buttons -->
+              <div class="row g-2 mt-2">
+                <div class="col-12">
+                  <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-primary btn-sm px-3 py-1" type="submit" style="font-size: 0.75rem;">
+                      <i class="bi bi-search" style="font-size: 0.7rem;"></i> Search Pets
+                    </button>
+                    <a href="{% url 'browse_pets' %}" class="btn btn-outline-secondary btn-sm px-2 py-1" style="font-size: 0.75rem;">
+                      <i class="bi bi-arrow-clockwise" style="font-size: 0.7rem;"></i> Reset
+                    </a>
+                    <button type="button" class="btn btn-outline-info btn-sm d-md-none px-2 py-1" data-bs-toggle="collapse" data-bs-target="#searchFilters" style="font-size: 0.75rem;">
+                      <i class="bi bi-eye-slash" style="font-size: 0.7rem;"></i> Hide
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Section -->
+    {% if page_obj.object_list %}
+      {% if request.GET.query %}
+      <div class="alert alert-info d-flex align-items-center mb-4" role="alert">
+        <i class="bi bi-search-heart text-primary me-2"></i>
+        <div>
+          <strong>Search Results:</strong> Found {{ page_obj.paginator.count }} pet{{ page_obj.paginator.count|pluralize }} 
+          {% if request.GET.query %}
+            matching "<em>{{ request.GET.query }}</em>"
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+      
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+        {% for pet in page_obj.object_list %}
+        <div class="col reveal">
+          <div class="card pet-card h-100 shadow-sm position-relative">
+            <!-- Favorite Button -->
+            {% if user.is_authenticated %}
+            <form
+              method="post"
+              action="{% url 'toggle_favorite' pet.id %}"
+              class="favorite-form position-absolute top-0 end-0 m-2"
+              style="z-index: 10"
+            >
+              {% csrf_token %}
+              <button
+                type="submit"
+                class="btn btn-sm btn-light border-0 favorite-btn"
+                data-pet-id="{{ pet.id }}"
+              >
+                {% if pet.id in user_favorites %}
+                <i class="bi bi-heart-fill text-danger"></i>
+                {% else %}
+                <i class="bi bi-heart"></i>
+                {% endif %}
+              </button>
+            </form>
+            {% endif %}
+
+            <a
+              href="{% url 'pet_detail' pet.id %}"
+              class="text-decoration-none text-dark"
+            >
+              {% if pet.photo %}
+              <img
+                src="{{ pet.photo.url }}"
+                class="card-img-top"
+                alt="{{ pet.name }}"
+                style="height: 250px; object-fit: cover;"
+              />
+              {% else %}
+              <div class="card-img-top d-flex align-items-center justify-content-center bg-light-subtle" style="height: 250px;">
+                <div class="text-center text-muted">
+                  <i class="bi bi-image display-4"></i>
+                  <div class="mt-2">No Image Available</div>
+                </div>
+              </div>
+              {% endif %}
+
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <h5 class="card-title mb-0">{{ pet.name }}</h5>
+                    {% if pet.is_shelter_listing %}
+                    <span class="badge bg-info-subtle text-info" title="Listed by Shelter">
+                      <i class="bi bi-house-heart-fill"></i>
+                    </span>
+                    {% else %}
+                    <span class="badge bg-success-subtle text-success" title="Listed by Individual">
+                      <i class="bi bi-person-heart"></i>
+                    </span>
+                    {% endif %}
+                  </div>
+                  <span class="badge bg-primary">{{ pet.age }} yr{{ pet.age|pluralize }}</span>
+                </div>
+                <p class="card-text text-muted mb-1">
+                  <i class="bi bi-award-fill text-warning"></i> {{ pet.breed }}
+                </p>
+                {% if pet.size %}
+                <p class="card-text text-muted mb-1">
+                  <i class="bi bi-rulers text-info"></i> {{ pet.get_size_display }}
+                </p>
+                {% endif %}
+                {% if pet.location %}
+                <p class="card-text text-muted mb-2">
+                  <i class="bi bi-geo-alt-fill text-success"></i> {{ pet.location }}
+                </p>
+                {% endif %}
+                <div class="d-flex gap-1 flex-wrap">
+                  {% if pet.good_with_kids %}
+                    <span class="badge bg-success-subtle text-success border">👶 Kids</span>
+                  {% endif %}
+                  {% if pet.good_with_cats %}
+                    <span class="badge bg-info-subtle text-info border">🐱 Cats</span>
+                  {% endif %}
+                  {% if pet.good_with_dogs %}
+                    <span class="badge bg-warning-subtle text-warning border">🐶 Dogs</span>
+                  {% endif %}
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Pagination -->
+      {% if page_obj.has_other_pages %}
+      <nav class="mt-5" aria-label="Pet browse pagination">
+        <ul class="pagination justify-content-center">
+          {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">
+              <i class="bi bi-chevron-left"></i> Previous
+            </a>
+          </li>
+          {% else %}
+          <li class="page-item disabled">
+            <span class="page-link"><i class="bi bi-chevron-left"></i> Previous</span>
+          </li>
+          {% endif %}
+
+          <li class="page-item disabled">
+            <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+          </li>
+
+          {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">
+              Next <i class="bi bi-chevron-right"></i>
+            </a>
+          </li>
+          {% else %}
+          <li class="page-item disabled">
+            <span class="page-link">Next <i class="bi bi-chevron-right"></i></span>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+    {% else %}
+      <div class="text-center py-5">
+        <div class="reveal">
+          <i class="bi bi-emoji-frown display-1 text-muted mb-4"></i>
+          {% if request.GET.query %}
+            <h3 class="text-muted mb-3">🐾 No pets found for "{{ request.GET.query }}"</h3>
+            <p class="text-muted mb-4">
+              Try searching for:
+            </p>
+            <div class="d-flex gap-2 justify-content-center flex-wrap mb-4">
+              <span class="badge bg-secondary-subtle text-secondary border px-3 py-2">🐕 dog</span>
+              <span class="badge bg-secondary-subtle text-secondary border px-3 py-2">🐱 cat</span>
+              <span class="badge bg-secondary-subtle text-secondary border px-3 py-2">🦜 bird</span>
+              <span class="badge bg-secondary-subtle text-secondary border px-3 py-2">🐰 rabbit</span>
+            </div>
+            <p class="text-muted mb-4">
+              or specific breeds like "golden retriever", "persian cat", etc.
+            </p>
+          {% else %}
+            <h3 class="text-muted mb-3">🐾 No pets found matching your criteria</h3>
+            <p class="text-muted mb-4">Try adjusting your search filters or browse all available pets</p>
+          {% endif %}
+          <a href="{% url 'browse_pets' %}" class="btn btn-primary">
+            <i class="bi bi-arrow-clockwise"></i> Reset Search
+          </a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+  // AJAX favorites functionality
+  document.addEventListener("DOMContentLoaded", function () {
+    const favoriteForms = document.querySelectorAll(".favorite-form");
+
+    favoriteForms.forEach((form) => {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const button = form.querySelector(".favorite-btn");
+        const icon = button.querySelector("i");
+        const petId = button.dataset.petId;
+
+        fetch(form.action, {
+          method: "POST",
+          headers: {
+            "X-CSRFToken": form.querySelector("[name=csrfmiddlewaretoken]")
+              .value,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({}),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.is_favorite) {
+              icon.className = "bi bi-heart-fill text-danger";
+            } else {
+              icon.className = "bi bi-heart";
+            }
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            // Fallback to form submission
+            form.submit();
+          });
+      });
+    });
+
+    // Advanced search toggle
+    const advancedFilters = document.getElementById('advancedFilters');
+    const advancedToggle = document.getElementById('advancedToggle');
+    
+    if (advancedFilters && advancedToggle) {
+      advancedFilters.addEventListener('show.bs.collapse', function () {
+        advancedToggle.innerHTML = '<i class="bi bi-sliders"></i> Hide Advanced Search';
+      });
+      
+      advancedFilters.addEventListener('hide.bs.collapse', function () {
+        advancedToggle.innerHTML = '<i class="bi bi-sliders"></i> Advanced Search';
+      });
+    }
+  });
+</script>
+
+{% endblock %}
