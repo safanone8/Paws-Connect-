@@ -1,3 +1,8 @@
+"""URL routes for pet-related views.
+
+Minor comment added as part of feature/pet-management commits.
+"""
+
 from django.urls import path
 from . import views
 
