@@ -56,6 +56,13 @@ class Pet(models.Model):
 
 
 class PetImage(models.Model):
+    """Model storing additional images for a Pet.
+
+    This allows multiple images per `Pet` with optional captions and
+    an `order` field to control display ordering. (Committed as part of
+    the feature/pet-management task.)
+    """
+
     pet = models.ForeignKey(
         Pet, on_delete=models.CASCADE, related_name="images")
     image = models.ImageField(upload_to="pet_photos/")
