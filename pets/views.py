@@ -235,7 +235,12 @@ def favorites_list(request):
 
 @login_required
 def manage_pets(request):
-    """View for users to manage their uploaded pets"""
+    """View for users to manage their uploaded pets.
+
+    This view renders a paginated list of pets uploaded by the current
+    user (identified by contact email). Small docstring addition for
+    the feature/pet-management commit.
+    """
     user_pets = Pet.objects.filter(
         contact_email=request.user.email).order_by('-created_at')
     paginator = Paginator(user_pets, 10)
@@ -247,7 +252,11 @@ def manage_pets(request):
 
 @login_required
 def edit_pet(request, pet_id):
-    """Edit a pet listing"""
+    """Edit a pet listing.
+
+    Only the uploader (matching `contact_email`) may edit the pet.
+    Minor docstring expanded for the feature/pet-management commit.
+    """
     pet = get_object_or_404(Pet, id=pet_id)
 
     # Only allow editing if the user is the one who uploaded it
@@ -268,7 +277,12 @@ def edit_pet(request, pet_id):
 @login_required
 @require_POST
 def delete_pet(request, pet_id):
-    """Delete a pet listing"""
+    """Delete a pet listing.
+
+    Only the uploader (matching `contact_email`) may delete the pet.
+    This function is intentionally POST-only. Small docstring note
+    for the feature/pet-management commit.
+    """
     pet = get_object_or_404(Pet, id=pet_id)
 
     # Only allow deletion if the user is the one who uploaded it
