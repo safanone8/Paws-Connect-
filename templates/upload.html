@@ -1,0 +1,114 @@
+{% extends 'base.html' %} {% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 m-0">
+    <i class="bi bi-plus-circle-fill text-primary"></i> 🐾 Upload a Pet
+  </h1>
+  <a href="/" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> Back to Browse
+  </a>
+</div>
+
+<form
+  method="post"
+  enctype="multipart/form-data"
+  class="card p-4 shadow-sm reveal"
+>
+  {% csrf_token %}
+
+  <!-- Basic Information -->
+  <h5 class="mb-3 text-primary">
+    <i class="bi bi-info-circle-fill"></i> 🐕 Basic Information
+  </h5>
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">{{ form.name.label_tag }} {{ form.name }}</div>
+    <div class="col-md-6">{{ form.age.label_tag }} {{ form.age }}</div>
+    <div class="col-md-6">{{ form.breed.label_tag }} {{ form.breed }}</div>
+    <div class="col-md-6">
+      {{ form.location.label_tag }} {{ form.location }}
+    </div>
+    <div class="col-md-12">
+      {{ form.description.label_tag }} {{ form.description }}
+    </div>
+  </div>
+
+  <!-- Physical Characteristics -->
+  <h5 class="mb-3 text-primary">
+    <i class="bi bi-rulers"></i> 📏 Physical Characteristics
+  </h5>
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">{{ form.size.label_tag }} {{ form.size }}</div>
+    <div class="col-md-6">
+      {{ form.energy_level.label_tag }} {{ form.energy_level }}
+    </div>
+  </div>
+
+  <!-- Compatibility -->
+  <h5 class="mb-3 text-primary">
+    <i class="bi bi-people-fill"></i> 👨‍👩‍👧‍👦 Compatibility
+  </h5>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="form-check">
+        {{ form.good_with_kids }} {{ form.good_with_kids.label_tag }}
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="form-check">
+        {{ form.good_with_cats }} {{ form.good_with_cats.label_tag }}
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="form-check">
+        {{ form.good_with_dogs }} {{ form.good_with_dogs.label_tag }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo -->
+  <h5 class="mb-3 text-primary"><i class="bi bi-camera"></i> Photo</h5>
+  <div class="mb-4">
+    {{ form.photo.label_tag }} {{ form.photo }}
+    <div class="form-text">
+      Upload a high-quality photo of the pet. Max file size: 5MB
+    </div>
+  </div>
+
+  <!-- Contact Information -->
+  <h5 class="mb-3 text-primary">
+    <i class="bi bi-envelope"></i> Contact Information
+  </h5>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      {{ form.contact_name.label_tag }} {{ form.contact_name }}
+    </div>
+    <div class="col-md-4">
+      {{ form.contact_email.label_tag }} {{ form.contact_email }}
+    </div>
+    <div class="col-md-4">
+      {{ form.contact_phone.label_tag }} {{ form.contact_phone }}
+    </div>
+  </div>
+
+  <!-- Submit Button -->
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary">
+      <i class="bi bi-upload"></i> Upload Pet
+    </button>
+    <a href="/" class="btn btn-outline-secondary">
+      <i class="bi bi-x-circle"></i> Cancel
+    </a>
+  </div>
+</form>
+
+<div class="alert alert-info mt-3">
+  <h6><i class="bi bi-lightbulb"></i> Tips for a Great Listing:</h6>
+  <ul class="mb-0">
+    <li>Use a clear, well-lit photo that shows the pet's face</li>
+    <li>Write a descriptive and honest description of the pet's personality</li>
+    <li>Include any special needs or requirements</li>
+    <li>
+      Be accurate about the pet's compatibility with children and other pets
+    </li>
+  </ul>
+</div>
+{% endblock %}
